@@ -276,12 +276,12 @@ body::after {
   inset: -50%;
   background:
     /* avenues: wide spacing */
-    repeating-linear-gradient(90deg, rgba(139, 145, 154, 0.16) 0 1px, transparent 1px 180px),
+    repeating-linear-gradient(90deg, rgba(160, 166, 175, 0.3) 0 1px, transparent 1px 160px),
     /* streets: tight spacing */
-    repeating-linear-gradient(0deg, rgba(139, 145, 154, 0.1) 0 1px, transparent 1px 44px);
+    repeating-linear-gradient(0deg, rgba(160, 166, 175, 0.17) 0 1px, transparent 1px 40px);
   transform: rotate(29deg);
-  -webkit-mask-image: radial-gradient(ellipse at 60% 30%, #000 0%, transparent 80%);
-  mask-image: radial-gradient(ellipse at 60% 30%, #000 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 65% 25%, #000 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.25) 100%);
+  mask-image: radial-gradient(ellipse at 65% 25%, #000 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.25) 100%);
 }
 html {
   background: var(--bg);
