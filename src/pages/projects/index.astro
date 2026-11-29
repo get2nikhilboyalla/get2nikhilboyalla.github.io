@@ -6,7 +6,7 @@ import ProjectList from "../../components/ProjectList.astro";
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Projects" description="End-to-end data engineering projects: graph analytics, streaming lakehouses and data quality platforms.">
+<Base title="Projects" description="End-to-end data engineering projects: an NYC mobility data platform from raw data to ML, and graph analytics at scale.">
   <header class="page-head">
     <h1>Projects</h1>
     <p class="muted">

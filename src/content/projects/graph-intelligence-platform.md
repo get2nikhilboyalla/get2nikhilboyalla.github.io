@@ -1,8 +1,8 @@
 ---
 title: Graph Intelligence Platform
 summary: Finds strongly connected components in a directed graph with ~69M edges using three engines, benchmarks them, and serves graph-based recommendations through a low-latency API.
-status: building
-order: 1
+status: planned
+order: 4
 stack: [Apache Spark, GraphFrames, Neo4j GDS, Python, FastAPI, Docker]
 highlights:
   - SCC computed three ways (Tarjan, Spark GraphFrames, Neo4j GDS) on the same data and benchmarked
@@ -29,4 +29,4 @@ I first ran into this in anti-money-laundering work, where an entity-relationshi
 
 ## Status
 
-In progress, December 2026. Architecture, benchmarks and result charts will be published here and in the GitHub repo as each stage lands.
+Planned for spring 2027, after the NYC data platform projects.

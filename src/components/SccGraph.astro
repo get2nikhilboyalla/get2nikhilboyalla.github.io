@@ -1,6 +1,6 @@
 ---
 // A small directed graph whose strongly connected components light up in sequence on load.
-// It is a miniature of the flagship project: finding SCCs in a large directed graph.
+// It is a miniature of the graph project: finding SCCs in a large directed graph.
 
 type Node = { id: string; x: number; y: number; scc: number }; // scc 0 = singleton
 const R = 13;
@@ -91,8 +91,8 @@ const lines = edges.map(([from, to]) => {
     {nodes.map((n) => <circle cx={n.x} cy={n.y} r={R} class={`node g${n.scc}`} />)}
   </svg>
   <figcaption>
-    Three strongly connected components in a 12-node graph. My flagship project finds them in a
-    graph with ~69 million edges.
+    Three strongly connected components in a 12-node graph. My graph project finds them in a graph
+    with ~69 million edges.
   </figcaption>
 </figure>
 
