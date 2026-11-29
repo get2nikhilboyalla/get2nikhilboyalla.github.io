@@ -9,5 +9,5 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/nikhilkumarreddyboyalla",
   // Set this once your Substack exists, e.g. "nikhilboyalla" for nikhilboyalla.substack.com.
   // Posts are pulled from the RSS feed on every build (and on a daily scheduled rebuild).
-  substackHandle: "",
+  substackHandle: "nikhilkumarreddyboyalla",
 };
