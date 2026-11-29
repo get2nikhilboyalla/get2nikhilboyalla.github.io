@@ -1,0 +1,202 @@
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+@import "@fontsource-variable/source-serif-4";
+
+:root {
+  --paper: #f3f5f7;
+  --ink: #1b2430;
+  --ink-soft: #5b6675;
+  --rule: #d5dbe2;
+  --cobalt: #2f6fed;
+  --teal: #0e9f8e;
+  --amber: #d99a1e;
+  --node: #b9c2cc;
+
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --serif: "Source Serif 4 Variable", Georgia, serif;
+
+  /* Modular scale, ratio 1.25 from 18px */
+  --step--1: 0.9rem;
+  --step-0: 1.125rem;
+  --step-1: 1.4rem;
+  --step-2: 1.75rem;
+  --step-3: 2.2rem;
+  --step-4: 2.75rem;
+
+  --measure: 66ch;
+  --page: 70rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-2);
+}
+h3 {
+  font-size: var(--step-1);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1em;
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--cobalt);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.5rem 0.75rem;
+  z-index: 10;
+}
+
+/* Section rhythm */
+.section {
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+.section > h2 {
+  margin-bottom: 1.5rem;
+}
+
+/* Stack chips: plain text tokens, not pills */
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.status {
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.status[data-status="live"] {
+  color: var(--teal);
+}
+.status[data-status="building"] {
+  color: var(--cobalt);
+}
+.status[data-status="planned"] {
+  color: var(--ink-soft);
+}
+
+/* Long-form content (project pages) */
+.prose h2 {
+  margin-top: 2.25rem;
+  font-size: var(--step-1);
+}
+.prose li {
+  margin-bottom: 0.35em;
+}
+.prose code {
+  font-size: 0.9em;
+  background: #e6eaef;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+.prose pre {
+  background: var(--ink);
+  color: #e6eaef;
+  padding: 1rem 1.25rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  max-width: var(--measure);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  margin-bottom: 1.25em;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.4rem 1rem 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --step-4: 2.1rem;
+    --step-2: 1.5rem;
+  }
+  .section {
+    padding: 2.5rem 0;
+  }
+}

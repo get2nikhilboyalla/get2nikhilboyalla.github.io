@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import { getPosts, formatDate } from "../lib/substack";
+import { site } from "../site.config";
+
+const posts = await getPosts();
+---
+
+<Base title="Writing" description="Articles on data engineering, distributed processing and graph analytics.">
+  <header class="page-head">
+    <h1>Writing</h1>
+    <p class="muted">
+      Deep dives on data engineering, distributed processing and graph analytics.
+      {site.substackHandle && (
+        <>Subscribe on <a href={`https://${site.substackHandle}.substack.com`}>Substack</a> to get new posts by email.</>
+      )}
+    </p>
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <ul class="posts" role="list">
+        {posts.map((p) => (
+          <li>
+            <h2><a href={p.url}>{p.title}</a></h2>
+            <p class="muted date">{formatDate(p.date)}</p>
+            {p.summary && <p>{p.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>
+        The first article comes out in December: finding strongly connected components in a 69M-edge
+        graph, comparing Tarjan, Spark and Neo4j.
+      </p>
+    )
+  }
+</Base>
+
+<style>
+  .page-head {
+    padding: 2rem 0 2.5rem;
+  }
+  .posts {
+    list-style: none;
+    padding: 0;
+  }
+  .posts li {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .posts h2 {
+    font-size: var(--step-1);
+    margin-bottom: 0.25rem;
+  }
+  .posts h2 a {
+    color: var(--ink);
+    text-decoration-color: var(--cobalt);
+  }
+  .date {
+    font-family: var(--sans);
+    font-size: var(--step--1);
+    margin-bottom: 0.5rem;
+  }
+</style>

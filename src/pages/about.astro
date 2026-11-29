@@ -1,0 +1,166 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../site.config";
+
+const experience = [
+  {
+    role: "Data Engineer",
+    period: "2024 to now",
+    context: "Global enterprise sales and financial data",
+    points: [
+      "Design and optimize large-scale pipelines on Azure Databricks (PySpark, Delta Lake) over terabyte-scale sales and financial datasets.",
+      "Cut Spark job runtimes by more than 70% by reworking joins and applying broadcast joins, partition pruning, caching and AQE.",
+      "Build Delta Lake tables with partitioning and Z-Ordering, and automate ingestion with Azure Data Factory and Databricks Workflows from on-prem and cloud sources into ADLS Gen2.",
+      "Build reusable Databricks utilities for job-health monitoring, logging and exception handling.",
+    ],
+  },
+  {
+    role: "Data Engineer",
+    period: "2022 to 2023",
+    context: "Financial crimes compliance and anti-money-laundering at a major U.S. bank",
+    points: [
+      "Ingested and processed more than 53 billion transaction records into Hive with Spark for analytics and model-driven risk detection.",
+      "Designed an entity-relationship model that exposed hidden links across entities and transactions, improving AML model accuracy.",
+      "Reduced query response time by 40% through partitioning, caching and join optimization; improved compliance data processing efficiency by 20%.",
+    ],
+  },
+  {
+    role: "Software Engineer, Data",
+    period: "2018 to 2019",
+    context: "Large public-sector program",
+    points: [
+      "Managed data for 6.8 million beneficiaries across 12,000 centers.",
+      "Optimized data flows with complex stored procedures, and built data-entry forms in C# and ASP.NET.",
+    ],
+  },
+];
+
+const skills = [
+  ["Processing", "Apache Spark (PySpark), Azure Databricks, SQL, Python, shell"],
+  ["Storage and lakehouse", "Delta Lake, ADLS Gen2, Azure Synapse, Microsoft Fabric, SQL Server, Hive"],
+  ["Pipelines", "Azure Data Factory, Databricks Workflows, SSIS"],
+  ["Modeling", "Star and snowflake schemas, data warehousing, lakehouse architecture"],
+  ["DevOps", "Azure DevOps, CI/CD, Key Vault"],
+  ["Currently building with", "Neo4j, Spark GraphFrames, Kafka, Flink, Apache Iceberg, Trino"],
+];
+---
+
+<Base title="About" description="Experience and skills of Nikhil Kumar Reddy Boyalla, data engineer.">
+  <header class="page-head">
+    <h1>About</h1>
+    <p class="lede">
+      I'm a data engineer with six years of experience turning large, messy enterprise data into
+      fast, reliable platforms for analytics. I care about the details that make a pipeline cheap to
+      run and easy to trust.
+    </p>
+    <p>
+      Anti-money-laundering work got me hooked on graphs: some of the most useful signals in a
+      dataset live in the links between records, not in the records themselves. My current projects
+      explore that at scale.
+    </p>
+  </header>
+
+  <section class="section">
+    <h2>Experience</h2>
+    <ol class="timeline" role="list">
+      {
+        experience.map((e) => (
+          <li>
+            <h3>{e.role}</h3>
+            <p class="meta muted">
+              {e.period}. {e.context}
+            </p>
+            <ul>
+              {e.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>Skills</h2>
+    <dl class="skills">
+      {
+        skills.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>Education</h2>
+    <p>M.S. in Computer and Information Science</p>
+  </section>
+
+  <section class="section">
+    <h2>Get in touch</h2>
+    <p>
+      I'm open to conversations about senior data engineering roles. The best way to reach me is
+      <a href={site.linkedin}>LinkedIn</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding: 2rem 0 2.5rem;
+  }
+  .lede {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 52ch;
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .timeline > li {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--rule);
+    padding-bottom: 2rem;
+  }
+  .timeline > li:last-child {
+    padding-bottom: 0;
+  }
+  .timeline h3 {
+    margin-bottom: 0.15rem;
+  }
+  .meta {
+    font-family: var(--sans);
+    font-size: var(--step--1);
+    margin-bottom: 0.75rem;
+  }
+  .skills {
+    margin: 0;
+    max-width: 52rem;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .skills dt {
+    font-family: var(--sans);
+    font-weight: 500;
+  }
+  .skills dd {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .skills div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

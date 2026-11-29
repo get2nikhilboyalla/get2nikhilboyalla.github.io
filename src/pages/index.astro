@@ -1,0 +1,167 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import SccGraph from "../components/SccGraph.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { getPosts, formatDate } from "../lib/substack";
+import { site } from "../site.config";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const posts = await getPosts(3);
+
+const impact = [
+  {
+    figure: "70%+ faster",
+    text: "Spark jobs on terabyte-scale global sales and financial data, by reworking joins with broadcast joins, partition pruning, caching and AQE.",
+  },
+  {
+    figure: "53 billion",
+    text: "transaction records ingested with Spark to power anti-money-laundering analytics and risk models at a major U.S. bank.",
+  },
+  {
+    figure: "Hidden links",
+    text: "between entities and transactions, exposed by an entity-relationship model I designed, which made AML detection models more accurate.",
+  },
+  {
+    figure: "6.8 million",
+    text: "beneficiaries' records managed across 12,000 centers on a large public-sector program.",
+  },
+];
+---
+
+<Base>
+  <section class="hero">
+    <div class="intro">
+      <h1>Nikhil Kumar Reddy Boyalla</h1>
+      <p class="lede">
+        Data engineer with six years of building pipelines and lakehouses on Spark, Databricks and
+        Delta Lake. These days I'm also working on graph analytics at scale.
+      </p>
+      <p class="actions">
+        <a href="/projects">See my projects</a>
+        <a href={site.linkedin}>Connect on LinkedIn</a>
+      </p>
+    </div>
+    <SccGraph />
+  </section>
+
+  <section class="section">
+    <h2>Production work</h2>
+    <dl class="impact">
+      {
+        impact.map((i) => (
+          <div>
+            <dt>{i.figure}</dt>
+            <dd>{i.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>Projects</h2>
+    <ProjectList projects={projects} />
+  </section>
+
+  <section class="section">
+    <h2>Writing</h2>
+    {
+      posts.length > 0 ? (
+        <ul class="posts" role="list">
+          {posts.map((p) => (
+            <li>
+              <a href={p.url}>{p.title}</a>
+              <span class="muted">{formatDate(p.date)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="muted">
+          The first article comes out in December: finding strongly connected components in a
+          69M-edge graph, comparing Tarjan, Spark and Neo4j.
+        </p>
+      )
+    }
+    {posts.length > 0 && <p><a href="/writing">All writing</a></p>}
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem 0 4rem;
+  }
+  .lede {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 34ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-family: var(--sans);
+    font-weight: 500;
+    margin-top: 1.5rem;
+  }
+  .actions a:first-child {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+  }
+  .actions a:first-child:hover {
+    background: var(--cobalt);
+  }
+  .actions a:last-child {
+    align-self: center;
+  }
+
+  .impact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 3rem;
+    margin: 0;
+    max-width: 60rem;
+  }
+  dt {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: var(--step-1);
+    margin-bottom: 0.25rem;
+  }
+  dd {
+    margin: 0;
+    color: var(--ink-soft);
+    max-width: 44ch;
+  }
+
+  .posts {
+    list-style: none;
+    padding: 0;
+  }
+  .posts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+    max-width: 52rem;
+  }
+
+  @media (max-width: 820px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding-top: 1.5rem;
+    }
+    .impact {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

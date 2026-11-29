@@ -1,0 +1,24 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ProjectList from "../../components/ProjectList.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Projects" description="End-to-end data engineering projects: graph analytics, streaming lakehouses and data quality platforms.">
+  <header class="page-head">
+    <h1>Projects</h1>
+    <p class="muted">
+      Each project is built end to end on public data, with an architecture diagram, code,
+      benchmarks and a write-up of the trade-offs.
+    </p>
+  </header>
+  <ProjectList projects={projects} />
+</Base>
+
+<style>
+  .page-head {
+    padding: 2rem 0 2.5rem;
+  }
+</style>

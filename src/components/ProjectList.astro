@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+}
+const { projects } = Astro.props;
+const label = { live: "Live", building: "In progress", planned: "Planned" } as const;
+---
+
+<ol class="projects" role="list">
+  {
+    projects.map((p) => {
+      const linked = p.data.status !== "planned";
+      return (
+        <li>
+          <div class="head">
+            <h3>{linked ? <a href={`/projects/${p.id}`}>{p.data.title}</a> : p.data.title}</h3>
+            <span class="status" data-status={p.data.status}>
+              {label[p.data.status]}
+            </span>
+          </div>
+          <p>{p.data.summary}</p>
+          <ul class="stack" aria-label="Technologies">
+            {p.data.stack.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .projects {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 52rem;
+  }
+  .projects > li {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .projects > li:first-child {
+    padding-top: 0;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h3 {
+    margin: 0 0 0.35rem;
+  }
+  h3 a {
+    color: var(--ink);
+    text-decoration-color: var(--cobalt);
+  }
+  p {
+    margin-bottom: 0.25rem;
+  }
+</style>

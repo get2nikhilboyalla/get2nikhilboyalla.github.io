@@ -1,0 +1,162 @@
+---
+// A small directed graph whose strongly connected components light up in sequence on load.
+// It is a miniature of the flagship project: finding SCCs in a large directed graph.
+
+type Node = { id: string; x: number; y: number; scc: number }; // scc 0 = singleton
+const R = 13;
+
+const nodes: Node[] = [
+  { id: "a1", x: 90, y: 70, scc: 1 },
+  { id: "a2", x: 175, y: 45, scc: 1 },
+  { id: "a3", x: 185, y: 135, scc: 1 },
+  { id: "a4", x: 95, y: 160, scc: 1 },
+  { id: "b1", x: 315, y: 70, scc: 2 },
+  { id: "b2", x: 385, y: 150, scc: 2 },
+  { id: "b3", x: 300, y: 185, scc: 2 },
+  { id: "c1", x: 250, y: 280, scc: 3 },
+  { id: "c2", x: 345, y: 300, scc: 3 },
+  { id: "s1", x: 30, y: 105, scc: 0 },
+  { id: "s2", x: 150, y: 250, scc: 0 },
+  { id: "s3", x: 415, y: 255, scc: 0 },
+];
+
+const edges: [string, string][] = [
+  ["a1", "a2"], ["a2", "a3"], ["a3", "a1"], ["a3", "a4"], ["a4", "a1"],
+  ["b1", "b2"], ["b2", "b3"], ["b3", "b1"],
+  ["c1", "c2"], ["c2", "c1"],
+  ["s1", "a1"], ["a2", "b1"], ["a4", "s2"], ["s2", "c1"], ["b3", "c1"], ["c2", "s3"],
+];
+
+const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const hasReverse = (a: string, b: string) => edges.some(([x, y]) => x === b && y === a);
+
+const lines = edges.map(([from, to]) => {
+  const a = byId[from];
+  const b = byId[to];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  // Offset mutual edges sideways so both arrows stay visible.
+  const off = hasReverse(from, to) ? 5 : 0;
+  const ox = -uy * off;
+  const oy = ux * off;
+  return {
+    x1: a.x + ux * R + ox,
+    y1: a.y + uy * R + oy,
+    x2: b.x - ux * (R + 4) + ox,
+    y2: b.y - uy * (R + 4) + oy,
+    scc: a.scc === b.scc && a.scc !== 0 ? a.scc : 0,
+  };
+});
+---
+
+<figure class="scc">
+  <svg viewBox="0 0 445 330" role="img" aria-labelledby="scc-title scc-desc">
+    <title id="scc-title">Strongly connected components in a directed graph</title>
+    <desc id="scc-desc">
+      Twelve nodes with directed edges. Three groups of nodes, each of which can reach every other
+      node in its group, are highlighted in blue, teal and amber. Three nodes belong to no group.
+    </desc>
+    <defs>
+      {
+        [0, 1, 2, 3].map((i) => (
+          <marker
+            id={`arrow-${i}`}
+            viewBox="0 0 10 10"
+            refX="6"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M0,0 L10,5 L0,10 z" class={`arrowhead g${i}`} />
+          </marker>
+        ))
+      }
+    </defs>
+    {
+      lines.map((l) => (
+        <line
+          x1={l.x1.toFixed(1)}
+          y1={l.y1.toFixed(1)}
+          x2={l.x2.toFixed(1)}
+          y2={l.y2.toFixed(1)}
+          class={`edge g${l.scc}`}
+          marker-end={`url(#arrow-${l.scc})`}
+        />
+      ))
+    }
+    {nodes.map((n) => <circle cx={n.x} cy={n.y} r={R} class={`node g${n.scc}`} />)}
+  </svg>
+  <figcaption>
+    Three strongly connected components in a 12-node graph. My flagship project finds them in a
+    graph with ~69 million edges.
+  </figcaption>
+</figure>
+
+<style>
+  .scc {
+    margin: 0;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    font-family: var(--sans);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin-top: 0.75rem;
+    max-width: 38ch;
+  }
+
+  .edge {
+    stroke: var(--node);
+    stroke-width: 1.6;
+  }
+  .arrowhead {
+    fill: var(--node);
+  }
+  .node {
+    fill: var(--paper);
+    stroke: var(--node);
+    stroke-width: 2;
+  }
+
+  /* Final colors per component */
+  .g1 { --c: var(--cobalt); --d: 0.5s; }
+  .g2 { --c: var(--teal); --d: 1.3s; }
+  .g3 { --c: var(--amber); --d: 2.1s; }
+
+  .node.g1, .node.g2, .node.g3 {
+    animation: fill-node 0.6s ease-out var(--d) both;
+  }
+  .edge.g1, .edge.g2, .edge.g3 {
+    animation: color-edge 0.6s ease-out var(--d) both;
+  }
+  .arrowhead.g1, .arrowhead.g2, .arrowhead.g3 {
+    animation: color-arrow 0.6s ease-out var(--d) both;
+  }
+
+  @keyframes fill-node {
+    to { fill: var(--c); stroke: var(--c); }
+  }
+  @keyframes color-edge {
+    to { stroke: var(--c); stroke-width: 2.2; }
+  }
+  @keyframes color-arrow {
+    to { fill: var(--c); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node.g1, .node.g2, .node.g3,
+    .edge.g1, .edge.g2, .edge.g3,
+    .arrowhead.g1, .arrowhead.g2, .arrowhead.g3 {
+      animation-duration: 0s;
+      animation-delay: 0s;
+    }
+  }
+</style>
