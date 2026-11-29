@@ -251,3 +251,38 @@ a:hover {
     padding: 3rem 0;
   }
 }
+
+/* Background layer: a faint Manhattan street grid (tilted ~29°, like the real one)
+   with soft orange and grey glows, fixed behind all content. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgba(242, 140, 40, 0.2), transparent 60%),
+    radial-gradient(50rem 40rem at -10% 110%, rgba(139, 145, 154, 0.16), transparent 60%),
+    var(--bg);
+}
+body::after {
+  inset: -50%;
+  background:
+    /* avenues: wide spacing */
+    repeating-linear-gradient(90deg, rgba(139, 145, 154, 0.16) 0 1px, transparent 1px 180px),
+    /* streets: tight spacing */
+    repeating-linear-gradient(0deg, rgba(139, 145, 154, 0.1) 0 1px, transparent 1px 44px);
+  transform: rotate(29deg);
+  -webkit-mask-image: radial-gradient(ellipse at 60% 30%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 60% 30%, #000 0%, transparent 80%);
+}
+html {
+  background: var(--bg);
+}
