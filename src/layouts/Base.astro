@@ -14,6 +14,7 @@ const nav = [
   { href: "/writing", label: "Writing" },
   { href: "/about", label: "About" },
 ];
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -21,6 +22,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0c0e" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
@@ -32,88 +34,124 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="wrap site-header">
-      <a class="brand" href="/">{site.shortName}</a>
-      <nav aria-label="Main">
-        {
-          nav.map((item) => (
-            <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
-              {item.label}
-            </a>
-          ))
-        }
-      </nav>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <span class="mark" aria-hidden="true">NB</span>
+          <span class="brand-name">{site.shortName}</span>
+        </a>
+        <nav aria-label="Main">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
     </header>
 
     <main id="main" class="wrap">
       <slot />
     </main>
 
-    <footer class="wrap site-footer">
-      <hr />
-      <p class="muted">
-        <a href={site.github}>GitHub</a>
-        <a href={site.linkedin}>LinkedIn</a>
-        {site.substackHandle && <a href={`https://${site.substackHandle}.substack.com`}>Substack</a>}
-      </p>
-      <p class="muted small">Built with Astro, hosted on GitHub Pages.</p>
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <p class="links">
+          <a href={site.github}>GitHub</a>
+          <a href={site.linkedin}>LinkedIn</a>
+          {site.substackHandle && <a href={`https://${site.substackHandle}.substack.com`}>Substack</a>}
+        </p>
+        <p class="muted small">© {year} {site.name}. Built with Astro, hosted on GitHub Pages.</p>
+      </div>
     </footer>
   </body>
 </html>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgba(11, 12, 14, 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
-    font-family: var(--sans);
+    height: 4rem;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--display);
+    font-stretch: 110%;
     font-weight: 700;
-    color: var(--ink);
+    color: var(--text);
     text-decoration: none;
-    font-size: var(--step-0);
     white-space: nowrap;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.8rem;
   }
   nav {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.75rem;
   }
   nav a {
-    color: var(--ink-soft);
+    color: var(--text-soft);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.25rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover {
+    color: var(--text);
+  }
+  nav a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  .site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 2rem;
+    background: var(--surface);
+  }
+  .foot {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+  .links a {
+    margin-right: 1.5rem;
+    color: var(--text);
     text-decoration: none;
     font-weight: 500;
   }
-  nav a:hover,
-  nav a[aria-current="page"] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--cobalt);
-    text-decoration-thickness: 2px;
-  }
-  .site-footer {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-    margin-top: 0;
-    font-family: var(--sans);
-  }
-  .site-footer hr {
-    border: 0;
-    border-top: 1px solid var(--rule);
-    margin: 0 0 2rem;
-  }
-  .site-footer a {
-    margin-right: 1.25rem;
+  .links a:hover {
+    color: var(--accent);
   }
   .small {
     font-size: var(--step--1);
+    margin: 0;
   }
-  @media (max-width: 480px) {
+  @media (max-width: 520px) {
     nav {
-      gap: 1rem;
+      gap: 1.1rem;
+    }
+    .brand-name {
+      display: none;
     }
   }
 </style>

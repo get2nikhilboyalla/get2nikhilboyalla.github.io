@@ -13,19 +13,24 @@ const label = { live: "Live", building: "In progress", planned: "Planned" } as c
     projects.map((p) => {
       const linked = p.data.status !== "planned";
       return (
-        <li>
-          <div class="head">
-            <h3>{linked ? <a href={`/projects/${p.id}`}>{p.data.title}</a> : p.data.title}</h3>
-            <span class="status" data-status={p.data.status}>
-              {label[p.data.status]}
-            </span>
+        <li class={linked ? "linked" : ""}>
+          <span class="num" aria-hidden="true">
+            {p.data.order}
+          </span>
+          <div>
+            <div class="head">
+              <h3>{linked ? <a href={`/projects/${p.id}`}>{p.data.title}</a> : p.data.title}</h3>
+              <span class="status" data-status={p.data.status}>
+                {label[p.data.status]}
+              </span>
+            </div>
+            <p>{p.data.summary}</p>
+            <ul class="stack" aria-label="Technologies">
+              {p.data.stack.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
           </div>
-          <p>{p.data.summary}</p>
-          <ul class="stack" aria-label="Technologies">
-            {p.data.stack.map((s) => (
-              <li>{s}</li>
-            ))}
-          </ul>
         </li>
       );
     })
@@ -37,14 +42,32 @@ const label = { live: "Live", building: "In progress", planned: "Planned" } as c
     list-style: none;
     padding: 0;
     margin: 0;
-    max-width: 52rem;
+    max-width: none;
+    display: grid;
+    gap: 1rem;
   }
   .projects > li {
-    padding: 1.5rem 0;
-    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
   }
-  .projects > li:first-child {
-    padding-top: 0;
+  .projects > li.linked {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .num {
+    font-family: var(--display);
+    font-stretch: 120%;
+    font-weight: 700;
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--wolf);
+  }
+  .linked .num {
+    color: var(--accent);
   }
   .head {
     display: flex;
@@ -53,13 +76,28 @@ const label = { live: "Live", building: "In progress", planned: "Planned" } as c
     gap: 1rem;
   }
   h3 {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.4rem;
   }
   h3 a {
-    color: var(--ink);
-    text-decoration-color: var(--cobalt);
+    color: var(--text);
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: var(--accent);
   }
   p {
-    margin-bottom: 0.25rem;
+    color: var(--text-soft);
+    margin-bottom: 0;
+  }
+  @media (max-width: 560px) {
+    .projects > li {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      padding: 1.25rem;
+    }
+    .head {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
   }
 </style>

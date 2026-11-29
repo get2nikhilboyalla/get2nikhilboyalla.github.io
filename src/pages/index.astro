@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import SccGraph from "../components/SccGraph.astro";
+import PlatformDiagram from "../components/PlatformDiagram.astro";
 import ProjectList from "../components/ProjectList.astro";
 import { getPosts, formatDate } from "../lib/substack";
 import { site } from "../site.config";
@@ -11,57 +11,91 @@ const posts = await getPosts(3);
 
 const impact = [
   {
-    figure: "70%+ faster",
-    text: "Spark jobs on terabyte-scale global sales and financial data, by reworking joins with broadcast joins, partition pruning, caching and AQE.",
+    figure: "70%+",
+    title: "faster Spark jobs",
+    text: "on terabyte-scale global sales and financial data, by reworking joins with broadcast joins, partition pruning, caching and AQE.",
   },
   {
-    figure: "53 billion",
-    text: "transaction records ingested with Spark to power anti-money-laundering analytics and risk models at a major U.S. bank.",
+    figure: "53B",
+    title: "transactions ingested",
+    text: "with Spark into Hive, powering anti-money-laundering analytics and risk models at a major U.S. bank.",
   },
   {
-    figure: "Hidden links",
-    text: "between entities and transactions, exposed by an entity-relationship model I designed, which made AML detection models more accurate.",
+    figure: "Links",
+    title: "hidden between entities",
+    text: "exposed by an entity-relationship model I designed, making AML detection models more accurate.",
   },
   {
-    figure: "6.8 million",
-    text: "beneficiaries' records managed across 12,000 centers on a large public-sector program.",
+    figure: "6.8M",
+    title: "beneficiaries' records",
+    text: "managed across 12,000 centers on a large public-sector program.",
   },
+];
+
+const toolbox = [
+  { group: "Processing", items: ["Apache Spark (PySpark)", "Azure Databricks", "SQL", "Python"] },
+  { group: "Lakehouse & storage", items: ["Delta Lake", "ADLS Gen2", "Azure Synapse", "Microsoft Fabric", "Hive", "SQL Server"] },
+  { group: "Pipelines", items: ["Azure Data Factory", "Databricks Workflows", "SSIS", "Azure DevOps CI/CD"] },
+  { group: "Building with now", items: ["dbt", "Airflow", "Great Expectations", "MLflow", "Neo4j", "GraphFrames"] },
 ];
 ---
 
 <Base>
   <section class="hero">
-    <div class="intro">
-      <h1>Nikhil Kumar Reddy Boyalla</h1>
-      <p class="lede">
-        Data engineer with six years of building pipelines and lakehouses on Spark, Databricks and
-        Delta Lake. These days I'm also working on graph analytics at scale.
-      </p>
-      <p class="actions">
-        <a href="/projects">See my projects</a>
-        <a href={site.linkedin}>Connect on LinkedIn</a>
-      </p>
-    </div>
-    <SccGraph />
+    <h1>Nikhil Kumar<br />Reddy Boyalla</h1>
+    <p class="lede">
+      Data engineer. Six years of building pipelines and lakehouses on Spark, Databricks and Delta
+      Lake, from terabyte-scale sales data to 53 billion bank transactions.
+    </p>
+    <p class="actions">
+      <a class="button" href="/projects">See my projects</a>
+      <a href={site.linkedin}>Connect on LinkedIn</a>
+    </p>
   </section>
+
+  <PlatformDiagram />
 
   <section class="section">
     <h2>Production work</h2>
-    <dl class="impact">
+    <div class="impact">
       {
         impact.map((i) => (
-          <div>
-            <dt>{i.figure}</dt>
-            <dd>{i.text}</dd>
+          <article>
+            <p class="figure">{i.figure}</p>
+            <h3>{i.title}</h3>
+            <p>{i.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Projects</h2>
+      <a href="/projects">All project details</a>
+    </div>
+    <ProjectList projects={projects} />
+  </section>
+
+  <section class="section">
+    <h2>Toolbox</h2>
+    <dl class="toolbox">
+      {
+        toolbox.map((t) => (
+          <div class={t.group === "Building with now" ? "now" : ""}>
+            <dt>{t.group}</dt>
+            <dd>
+              <ul class="stack">
+                {t.items.map((i) => (
+                  <li>{i}</li>
+                ))}
+              </ul>
+            </dd>
           </div>
         ))
       }
     </dl>
-  </section>
-
-  <section class="section">
-    <h2>Projects</h2>
-    <ProjectList projects={projects} />
   </section>
 
   <section class="section">
@@ -77,91 +111,169 @@ const impact = [
           ))}
         </ul>
       ) : (
-        <p class="muted">
-          The first article comes out in December: cleaning years of messy NYC taxi data, and
-          why bad records belong in quarantine, not the trash.
-        </p>
+        <div class="upcoming">
+          <p class="muted">First article, December 2026</p>
+          <p class="title">
+            Cleaning years of messy NYC taxi data, and why bad records belong in quarantine, not the
+            trash.
+          </p>
+          <a href={`https://${site.substackHandle}.substack.com`}>Subscribe on Substack</a>
+        </div>
       )
     }
-    {posts.length > 0 && <p><a href="/writing">All writing</a></p>}
+  </section>
+
+  <section class="cta">
+    <h2>Hiring for a senior data engineer?</h2>
+    <p class="muted">I'm open to conversations about senior data engineering roles.</p>
+    <a class="button" href={site.linkedin}>Message me on LinkedIn</a>
   </section>
 </Base>
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 3rem;
-    align-items: center;
-    padding: 3rem 0 4rem;
+    padding: 5rem 0 3rem;
+  }
+  h1 {
+    margin-bottom: 1.5rem;
   }
   .lede {
     font-size: var(--step-1);
-    line-height: 1.45;
-    max-width: 34ch;
+    line-height: 1.5;
+    color: var(--text-soft);
+    max-width: 46ch;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 1.5rem;
-    font-family: var(--sans);
+    margin-top: 2rem;
     font-weight: 500;
-    margin-top: 1.5rem;
-  }
-  .actions a:first-child {
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-    padding: 0.6rem 1rem;
-    border-radius: 4px;
-  }
-  .actions a:first-child:hover {
-    background: var(--cobalt);
-  }
-  .actions a:last-child {
-    align-self: center;
   }
 
   .impact {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 3rem;
-    margin: 0;
-    max-width: 60rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
   }
-  dt {
-    font-family: var(--sans);
+  .impact article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+  .figure {
+    font-family: var(--display);
+    font-stretch: 120%;
     font-weight: 700;
-    font-size: var(--step-1);
-    margin-bottom: 0.25rem;
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
   }
-  dd {
+  .impact h3 {
+    font-size: var(--step-0);
+    margin-bottom: 0.5rem;
+  }
+  .impact p:last-child {
+    color: var(--text-soft);
+    font-size: 0.95rem;
     margin: 0;
-    color: var(--ink-soft);
-    max-width: 44ch;
   }
 
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+
+  .toolbox {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+  .toolbox > div {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+  }
+  .toolbox .now {
+    border-color: #4a3a2a;
+  }
+  .toolbox dt {
+    font-weight: 600;
+  }
+  .toolbox .now dt {
+    color: var(--accent);
+  }
+  .toolbox dd {
+    margin: 0;
+  }
+
+  .upcoming {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.5rem;
+    max-width: 48rem;
+  }
+  .upcoming .muted {
+    margin-bottom: 0.35rem;
+    font-size: var(--step--1);
+  }
+  .upcoming .title {
+    font-family: var(--display);
+    font-stretch: 105%;
+    font-weight: 700;
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
   .posts {
     list-style: none;
     padding: 0;
+    max-width: 52rem;
   }
   .posts li {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--rule);
-    max-width: 52rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
   }
 
-  @media (max-width: 820px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-      padding-top: 1.5rem;
-    }
+  .cta {
+    margin: 2rem 0 4rem;
+    padding: 3rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(120deg, rgba(242, 140, 40, 0.16), transparent 55%),
+      var(--surface);
+  }
+
+  @media (max-width: 960px) {
     .impact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding: 3rem 0 2rem;
+    }
+    .impact,
+    .toolbox {
       grid-template-columns: 1fr;
+    }
+    .cta {
+      padding: 2rem 1.5rem;
     }
   }
 </style>

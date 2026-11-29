@@ -1,0 +1,294 @@
+---
+// Architecture of the NYC Mobility Data Platform (projects 1–3), drawn twice:
+// a wide layout for desktop and a tall one for phones. Orange dashes show data flowing.
+
+type Node = { id: string; label: string; sub?: string; x: number; y: number; w: number; h: number; project?: number; kind?: "source" | "bad" };
+type Layout = { w: number; h: number; nodes: Node[] };
+
+const edges: [string, string][] = [
+  ["tlc", "bronze"], ["bike", "bronze"], ["mta", "bronze"], ["noaa", "bronze"],
+  ["bronze", "silver"], ["bronze", "quarantine"],
+  ["silver", "gold"], ["gold", "report"], ["gold", "forecast"],
+];
+
+const meta: Record<string, Omit<Node, "x" | "y" | "w" | "h">> = {
+  tlc: { id: "tlc", label: "NYC taxi trips", sub: "TLC, since 2009", kind: "source" },
+  bike: { id: "bike", label: "Citi Bike", sub: "bike trips", kind: "source" },
+  mta: { id: "mta", label: "MTA subway", sub: "ridership", kind: "source" },
+  noaa: { id: "noaa", label: "NOAA weather", sub: "hourly", kind: "source" },
+  bronze: { id: "bronze", label: "Bronze", sub: "raw files, untouched", project: 1 },
+  silver: { id: "silver", label: "Silver", sub: "clean, one schema", project: 1 },
+  quarantine: { id: "quarantine", label: "Quarantine", sub: "rejected rows", project: 1, kind: "bad" },
+  gold: { id: "gold", label: "Gold", sub: "star schema, metrics", project: 2 },
+  report: { id: "report", label: "Interactive report", sub: "rain, season, hour", project: 2 },
+  forecast: { id: "forecast", label: "Demand forecasts", sub: "per zone, per hour", project: 3 },
+};
+
+const place = (id: string, x: number, y: number, w: number, h: number): Node => ({ ...meta[id], x, y, w, h });
+
+const wide: Layout = {
+  w: 1070,
+  h: 290,
+  nodes: [
+    place("tlc", 0, 15, 150, 50),
+    place("bike", 0, 80, 150, 50),
+    place("mta", 0, 145, 150, 50),
+    place("noaa", 0, 210, 150, 50),
+    place("bronze", 225, 105, 170, 60),
+    place("quarantine", 225, 225, 170, 60),
+    place("silver", 455, 105, 170, 60),
+    place("gold", 685, 105, 160, 60),
+    place("report", 900, 45, 170, 60),
+    place("forecast", 900, 170, 170, 60),
+  ],
+};
+
+const tall: Layout = {
+  w: 340,
+  h: 520,
+  nodes: [
+    place("tlc", 0, 0, 80, 44),
+    place("bike", 87, 0, 80, 44),
+    place("mta", 174, 0, 80, 44),
+    place("noaa", 260, 0, 80, 44),
+    place("bronze", 90, 100, 160, 56),
+    place("silver", 0, 210, 160, 56),
+    place("quarantine", 180, 210, 160, 56),
+    place("gold", 90, 320, 160, 56),
+    place("report", 0, 440, 160, 56),
+    place("forecast", 180, 440, 160, 56),
+  ],
+};
+// Short source labels for the narrow layout.
+const shortLabel: Record<string, string> = { tlc: "Taxi trips", bike: "Citi Bike", mta: "Subway", noaa: "Weather" };
+
+function paths(layout: Layout, vertical: boolean) {
+  const byId = Object.fromEntries(layout.nodes.map((n) => [n.id, n]));
+  return edges.map(([from, to]) => {
+    const a = byId[from];
+    const b = byId[to];
+    const sideways = !vertical && b.x >= a.x + a.w - 1;
+    if (sideways) {
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x - 6, y2 = b.y + b.h / 2;
+      const mx = (x1 + x2) / 2;
+      return { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, bad: b.kind === "bad" };
+    }
+    const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y - 6;
+    const my = (y1 + y2) / 2;
+    return { d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, bad: b.kind === "bad" };
+  });
+}
+
+const layouts = [
+  { name: "wide", layout: wide, compact: false },
+  { name: "tall", layout: tall, compact: true },
+];
+---
+
+<figure class="platform">
+  {
+    layouts.map(({ name, layout, compact }) => (
+      <svg
+        class={name}
+        viewBox={`-4 -4 ${layout.w + 8} ${layout.h + 8}`}
+        role="img"
+        aria-labelledby={`pd-title-${name} pd-desc-${name}`}
+      >
+        <title id={`pd-title-${name}`}>Architecture of the NYC Mobility Data Platform</title>
+        <desc id={`pd-desc-${name}`}>
+          Taxi, Citi Bike, subway and weather data land in a bronze layer as raw files. Clean rows move to
+          a silver layer and bad rows go to a quarantine table (project 1). Silver feeds a gold star
+          schema that powers an interactive report (project 2) and demand forecasts (project 3).
+        </desc>
+        <defs>
+          <marker id={`pd-arrow-${name}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8b919a" />
+          </marker>
+        </defs>
+        {paths(layout, compact).map((p) => (
+          <g>
+            <path d={p.d} class="edge" marker-end={`url(#pd-arrow-${name})`} />
+            <path d={p.d} class={p.bad ? "flow bad" : "flow"} />
+          </g>
+        ))}
+        {layout.nodes.map((n) => (
+          <g class={`node ${n.kind ?? ""}`}>
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" />
+            {compact && n.kind === "source" ? (
+              <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 4} text-anchor="middle" class="label small">
+                {shortLabel[n.id]}
+              </text>
+            ) : (
+              <>
+                <text x={n.x + 14} y={n.y + n.h / 2 - 3} class="label">
+                  {n.label}
+                </text>
+                <text x={n.x + 14} y={n.y + n.h / 2 + 15} class="sub">
+                  {n.sub}
+                </text>
+              </>
+            )}
+            {n.project && (
+              <g class="badge">
+                <circle cx={n.x + n.w - 2} cy={n.y + 2} r="11" />
+                <text x={n.x + n.w - 2} y={n.y + 6.5} text-anchor="middle">
+                  {n.project}
+                </text>
+              </g>
+            )}
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+  <figcaption>
+    <span>The NYC Mobility Data Platform I'm building. Numbered stages are projects:</span>
+    <span class="legend">
+      <a href="/projects/nyc-mobility-lakehouse"><b>1</b> Lakehouse</a>
+      <span><b>2</b> Analytics</span>
+      <span><b>3</b> Forecasting</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .platform {
+    margin: 0;
+    background:
+      radial-gradient(circle, rgba(139, 145, 154, 0.16) 1px, transparent 1.2px) 0 0 / 22px 22px,
+      var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 2rem 2rem 1.5rem;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  svg.tall {
+    display: none;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .edge {
+    fill: none;
+    stroke: #3b4047;
+    stroke-width: 1.5;
+  }
+  .flow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 3 14;
+    stroke-linecap: round;
+    animation: flow 1.6s linear infinite;
+  }
+  .flow.bad {
+    stroke: var(--wolf);
+    animation-duration: 3.2s;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -34;
+    }
+  }
+
+  .node rect {
+    fill: var(--surface-2);
+    stroke: #3b4047;
+    stroke-width: 1;
+  }
+  .node.source rect {
+    fill: var(--bg);
+  }
+  .node.bad rect {
+    stroke-dasharray: 4 3;
+    stroke: var(--wolf);
+  }
+  .label {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 15px;
+    fill: var(--text);
+  }
+  .label.small {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .sub {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    fill: var(--wolf);
+  }
+  .badge circle {
+    fill: var(--accent);
+  }
+  .badge text {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    fill: var(--bg);
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--text-soft);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+  .legend > * {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .legend b {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--display);
+    font-size: 0.75rem;
+  }
+  .legend a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .legend a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .platform {
+      padding: 1.25rem 1rem 1rem;
+    }
+    svg.wide {
+      display: none;
+    }
+    svg.tall {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow {
+      animation: none;
+    }
+  }
+</style>

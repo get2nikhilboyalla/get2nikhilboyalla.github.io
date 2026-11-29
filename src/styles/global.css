@@ -1,30 +1,38 @@
-@import "@fontsource/schibsted-grotesk/500.css";
-@import "@fontsource/schibsted-grotesk/700.css";
-@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
 
 :root {
-  --paper: #f3f5f7;
-  --ink: #1b2430;
-  --ink-soft: #5b6675;
-  --rule: #d5dbe2;
-  --cobalt: #2f6fed;
-  --teal: #0e9f8e;
-  --amber: #d99a1e;
-  --node: #b9c2cc;
+  color-scheme: dark;
 
-  --sans: "Schibsted Grotesk", system-ui, sans-serif;
-  --serif: "Source Serif 4 Variable", Georgia, serif;
+  /* Palette: black, greys, wolf grey, orange hints */
+  --bg: #0b0c0e;
+  --surface: #15171a;
+  --surface-2: #1d2024;
+  --line: #2a2e33;
+  --wolf: #8b919a;
+  --text: #e8eaed;
+  --text-soft: #a9aeb5;
+  --accent: #f28c28;
+  --accent-soft: rgba(242, 140, 40, 0.14);
 
-  /* Modular scale, ratio 1.25 from 18px */
-  --step--1: 0.9rem;
-  --step-0: 1.125rem;
-  --step-1: 1.4rem;
-  --step-2: 1.75rem;
-  --step-3: 2.2rem;
-  --step-4: 2.75rem;
+  --display: "Archivo Variable", "Arial Narrow", sans-serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --measure: 66ch;
-  --page: 70rem;
+  /* Modular scale, ratio 1.25 from 17px */
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: 2.4rem;
+  --step-4: 3.6rem;
+
+  --measure: 68ch;
+  --page: 72rem;
+  --radius: 6px;
 }
 
 *,
@@ -34,10 +42,9 @@
 }
 
 html {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -50,22 +57,26 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--sans);
+  font-family: var(--display);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-stretch: 112%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   margin: 0 0 0.5em;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--step-4);
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
 }
 h2 {
   font-size: var(--step-2);
 }
 h3 {
   font-size: var(--step-1);
+  font-stretch: 105%;
 }
 
 p,
@@ -76,18 +87,23 @@ ol {
 }
 
 a {
-  color: var(--cobalt);
+  color: var(--accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
 }
 a:hover {
   text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--cobalt);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .wrap {
@@ -97,7 +113,7 @@ a:hover {
 }
 
 .muted {
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .skip {
@@ -107,69 +123,104 @@ a:hover {
 .skip:focus {
   left: 1rem;
   top: 1rem;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--bg);
   padding: 0.5rem 0.75rem;
   z-index: 10;
 }
 
-/* Section rhythm */
 .section {
-  padding: 3.5rem 0;
-  border-top: 1px solid var(--rule);
+  padding: 4rem 0;
+  border-top: 1px solid var(--line);
 }
 .section > h2 {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
-/* Stack chips: plain text tokens, not pills */
+.button {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius);
+}
+.button:hover {
+  background: #ffa04a;
+}
+
 .stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.4rem;
   padding: 0;
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   list-style: none;
-  font-family: var(--sans);
-  font-size: var(--step--1);
-  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.stack li {
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
 }
 
 .status {
-  font-family: var(--sans);
   font-size: var(--step--1);
   font-weight: 500;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 .status[data-status="live"] {
-  color: var(--teal);
+  color: var(--text);
 }
 .status[data-status="building"] {
-  color: var(--cobalt);
+  color: var(--accent);
 }
 .status[data-status="planned"] {
-  color: var(--ink-soft);
+  color: var(--wolf);
 }
 
 /* Long-form content (project pages) */
 .prose h2 {
-  margin-top: 2.25rem;
+  margin-top: 2.5rem;
   font-size: var(--step-1);
 }
 .prose li {
-  margin-bottom: 0.35em;
+  margin-bottom: 0.4em;
+}
+.prose strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.prose p,
+.prose li {
+  color: var(--text-soft);
 }
 .prose code {
-  font-size: 0.9em;
-  background: #e6eaef;
-  padding: 0.1em 0.3em;
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
   border-radius: 3px;
 }
 .prose pre {
-  background: var(--ink);
-  color: #e6eaef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: 1rem 1.25rem;
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow-x: auto;
   max-width: var(--measure);
   font-size: 0.85rem;
@@ -187,16 +238,16 @@ a:hover {
 .prose th,
 .prose td {
   text-align: left;
-  padding: 0.4rem 1rem 0.4rem 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
 @media (max-width: 640px) {
   :root {
-    --step-4: 2.1rem;
-    --step-2: 1.5rem;
+    --step-4: 2.4rem;
+    --step-2: 1.45rem;
   }
   .section {
-    padding: 2.5rem 0;
+    padding: 3rem 0;
   }
 }
