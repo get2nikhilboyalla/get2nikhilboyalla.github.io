@@ -16,6 +16,10 @@ Built with [Astro](https://astro.build) and deployed to GitHub Pages by GitHub A
 
 Project `status`: `live` or `building` gets its own page; `planned` is listed only.
 
+## Analytics
+
+Private, cookie-free visitor stats via [GoatCounter](https://www.goatcounter.com). Dashboard: https://nikhilboyalla.goatcounter.com (owner login only). The script is at the end of `src/layouts/Base.astro`. Nothing is shown on the site itself.
+
 ## Run locally
 
 ```bash
